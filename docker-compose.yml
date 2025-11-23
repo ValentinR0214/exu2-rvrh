@@ -1,0 +1,47 @@
+#Aqui se configuran los contenedores
+services:
+
+  frontend:
+    image: calculator:v1.0.1 #nombre de la imagen del front
+    build:
+      context: ./Client #nombre de la carpeta del front
+      args:
+        API_HOST: localhost
+        API_PORT: 8081
+        API_BASE: /exu2-api #ruta base de la api (url de la api)
+        API_PROTOCOL: http #protocolo de la api (http o https)
+    container_name: exu2-calculadora #nombre del contenedor del front
+    ports:
+      - "80:80" # 80 para http y 443 para https
+    networks:
+      - exu2-RVRH-net #nombre de la red (network)
+    
+
+  backend:
+    image: operations:v1.0.1  #nombre de la imagen del back
+    build:
+      context: ./Server #nombre de la carpeta del back
+    container_name: exu2-operaciones #nombre del contenedor del back
+    environment:
+      SERVER_PORT: 8080
+    ports:
+      - "8081:8080"
+    networks:
+      - exu2-RVRH-net #nombre de la red (network)
+    depends_on:
+      - frontend
+
+#Aqui se configuran las redes donde se comunican los contenedores
+#Para crear la red es 
+#docker network create --driver bridge sgu-net
+networks:
+  exu2-RVRH-net: #la network se llama sgu-net
+    external: true
+
+#Aqui se configuran los volumenes que ocupan los contenedores
+#docker volume create sgu-volume
+volumes:
+  exu2-RVRH-volume: #nombre del volumen
+    external: true
+
+
